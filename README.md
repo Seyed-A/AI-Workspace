@@ -16,12 +16,12 @@ A local AI agent loop powered by Ollama, SearXNG, and a Docker-sandboxed zsh env
 ### v2 — First Packaged Zip (`AI_Workspace-v2.zip`)
 * **Fixes** Removed the buggy sessions sidebar in favor of a single chat with a **Reset Chat** button; removed the `/think` button while keeping automatic `<think>` block parsing.
 * **Problems:**
-  * Still hardcoded `~/AI_Workspace`, causing a path mismatch after renaming the directory to `~/AI-Workspace`.
+  * Still hardcoded `~/AI_Workspace`, causing a path mismatch after renaming the directory to `~/AI-Workspace` or anything else.
   * The AI could not traverse into subdirectories (`list_dir` and path resolution failed on nested folders).
   * Folders in the UI file tree were static and could not be expanded.
 
 ### v3 — Dynamic Path & Expandable Folders (`AI-Workspace-v3.zip`)
-* **Fixes:** Switched `WORKSPACE` to `Path(__file__).resolve().parent` for dynamic path resolution; updated `safe_resolve` and `list_dir` to support nested subdirectories; made folder icons clickable in the web UI to expand/collapse subfolders.
+* **Fixes:** Switched `WORKSPACE` to `Path(__file__).resolve().parent` for dynamic path resolution while some tools were mistakenly hardcoded so still requires `~/AI_Workspace`; updated `safe_resolve` and `list_dir` to support nested subdirectories; made folder icons clickable in the web UI to expand/collapse subfolders.
 * **Problems:**
   * macOS `.DS_Store` metadata files showed up in `/api/directory` and AI `list_dir` tool outputs, confusing the model during file operations.
 
