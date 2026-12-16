@@ -8,14 +8,13 @@ A local AI agent loop powered by Ollama, SearXNG, and a Docker-sandboxed zsh env
 
 ### v1 — Initial Prototype (Text / Copy-Paste Releases)
 * **Problems:**
-  * Copy-pasting raw code blocks from chat stripped leading indentation, broke empty brackets (`[]`), and corrupted HTML tags.
   * Included an insecure fallback that ran shell commands directly on the macOS host if Docker failed.
   * Hardcoded path to `~/AI_Workspace`, breaking when the folder was renamed.
   * `list_dir` and `read_file` could not inspect nested subfolders properly.
   * Included a buggy multi-session sidebar and redundant `/think` UI toggle.
 
 ### v2 — First Packaged Zip (`AI_Workspace-v2.zip`)
-* **Fixes:** Packaged `server.py`, `index.html`, and `docker/Dockerfile` into a clean zip; removed the buggy sessions sidebar in favor of a single chat with a **Reset Chat** button; removed the `/think` button while keeping automatic `<think>` block parsing.
+* **Fixes** Removed the buggy sessions sidebar in favor of a single chat with a **Reset Chat** button; removed the `/think` button while keeping automatic `<think>` block parsing.
 * **Problems:**
   * Still hardcoded `~/AI_Workspace`, causing a path mismatch after renaming the directory to `~/AI-Workspace`.
   * The AI could not traverse into subdirectories (`list_dir` and path resolution failed on nested folders).
