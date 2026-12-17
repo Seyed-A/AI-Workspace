@@ -1,7 +1,9 @@
 # AI Workspace — Version Changelog & Known Issues
 
 A local AI agent loop powered by Ollama, SearXNG, and a Docker-sandboxed zsh environment with a transparent liquid glass web interface on port `8001`.
-Linux compat verified as I once too was a linux user until ~3 weeks ago when I got my mac.
+Linux compat verified as I once too was a linux user until ~3 weeks ago when I got my mac. Windows may work but there is no verified compat. As of V7, they all work on windows.
+
+IF FIRST TIME DOWNLOADING; DOWNLOAD V7 OR NEWER AS REST HAVE MAJOR ISSUES OR INSECURITIES.
 
 ---
 
