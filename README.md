@@ -50,6 +50,11 @@ Linux compat verified as I once too was a linux user until ~3 weeks ago when I g
   * Normal clicking a delete control asks for confirmation; **Shift-clicking** deletes immediately without a confirmation prompt.
   * Folder deletion is recursive, so it permanently removes the selected folder and everything inside it. The backend restricts deletion to paths inside the workspace.
   * Changed upload notices to be appended as readable plain text to the end of the user's query, rather than being carried as a separate custom message field. The browser-to-server request itself still uses JSON for the Flask API.
+  * Fixed file inspection for uploaded archives: `read_file` recognises ZIP/JAR files and returns a bounded file listing plus common mod/package metadata (for example, `fabric.mod.json` or `mods.toml`) instead of decoding binary archive data as text.
+  * Added binary-file detection so non-text files are reported as binary rather than being dumped into the model context.
+  * Limited ordinary text-file reads to 40,000 characters, with a truncation notice for larger files.
+  * Added structured JSON error responses for chat failures, including Ollama timeouts, HTTP errors, connection errors, and unexpected backend exceptions. This prevents an HTML Flask error page from being mistaken for a JSON chat response and exposes a more useful error message in the UI.
 * **Remaining Caveats:**
   * Deletion is permanent; there is no recycle bin or undo.
   * If upgrading from v1–v4, any leftover `ai-workspace-shell` container must be removed once (`docker rm -f ai-workspace-shell`) before running `docker compose up -d`.
+  * Because `server.py` runs inside the Linux container, `/api/talk` (macOS `say`) requires `HOST_SSH` or a host-side bridge to play audio on macOS.
