@@ -53,4 +53,3 @@ Linux compat verified as I once too was a linux user until ~3 weeks ago when I g
 * **Remaining Caveats:**
   * Deletion is permanent; there is no recycle bin or undo.
   * If upgrading from v1–v4, any leftover `ai-workspace-shell` container must be removed once (`docker rm -f ai-workspace-shell`) before running `docker compose up -d`.
-  * Because `server.py` runs inside the Linux container, `/api/talk` (macOS `say`) requires `HOST_SSH` or a host-side bridge to play audio on macOS.
