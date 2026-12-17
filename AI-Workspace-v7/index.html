@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Workspace v7 // Liquid Glass</title>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-panel: rgba(255, 255, 255, 0.04);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.35);
+      --text-primary: rgba(255, 255, 255, 0.95);
+      --text-muted: rgba(255, 255, 255, 0.6);
+      --accent: #7dd3fc;
+      --accent-glow: rgba(125, 211, 252, 0.35);
+      --danger: #fda4af;
+      --success: #86efac;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    html, body { height: 100%; width: 100%; background: transparent !important; color: var(--text-primary); overflow: hidden; }
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 var(--glass-highlight);
+      border-radius: 22px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-header {
+      padding: 16px; border-bottom: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600; font-size: 13px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-muted);
+    }
+    .scroll-area { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .scroll-area::-webkit-scrollbar { width: 5px; }
+    .scroll-area::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+    .glass-btn {
+      background: var(--glass-panel); border: 1px solid var(--glass-border); color: var(--text-primary);
+      padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(12px);
+    }
+    .glass-btn:hover { background: var(--glass-hover); border-color: var(--glass-highlight); transform: translateY(-1px); }
+    .glass-btn.active { background: rgba(125, 211, 252, 0.2); border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); color: #fff; }
+    .glass-btn.live-active {
+      background: rgba(253, 164, 175, 0.25); border-color: var(--danger);
+      box-shadow: 0 0 16px rgba(253, 164, 175, 0.45); animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+    .top-bar { padding: 12px 18px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    select.glass-select { background: rgba(20, 25, 35, 0.45); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 7px 12px; border-radius: 12px; font-size: 13px; outline: none; cursor: pointer; }
+    .ctx-badge { font-size: 11px; color: var(--text-muted); padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); }
+    .messages-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .msg { max-width: 84%; padding: 14px 18px; border-radius: 18px; line-height: 1.55; font-size: 14px; border: 1px solid var(--glass-border); backdrop-filter: blur(16px); word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: rgba(125, 211, 252, 0.14); border-color: rgba(125, 211, 252, 0.35); border-bottom-right-radius: 4px; }
+    .msg.assistant { align-self: flex-start; background: rgba(255, 255, 255, 0.06); border-bottom-left-radius: 4px; }
+    .msg.system-hint {
+      align-self: center; max-width: 90%; padding: 6px 14px; border-radius: 99px;
+      font-size: 12px; color: var(--accent); background: rgba(125, 211, 252, 0.09);
+      border: 1px dashed rgba(125, 211, 252, 0.35);
+    }
+
+    /* Markdown Typography & Elements */
+    .md-body { display: flex; flex-direction: column; gap: 4px; }
+    .md-p { margin: 2px 0; }
+    .md-spacer { height: 6px; }
+    .md-h1 { font-size: 1.35em; font-weight: 700; margin: 10px 0 4px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.14); padding-bottom: 4px; }
+    .md-h2 { font-size: 1.18em; font-weight: 700; margin: 9px 0 3px; color: #fff; }
+    .md-h3 { font-size: 1.05em; font-weight: 600; margin: 7px 0 2px; color: var(--accent); }
+    .md-h4, .md-h5, .md-h6 { font-size: 0.98em; font-weight: 600; margin: 6px 0 2px; color: var(--text-primary); }
+    .md-ul, .md-ol { padding-left: 20px; margin: 4px 0; display: flex; flex-direction: column; gap: 3px; }
+    .md-ul li::marker, .md-ol li::marker { color: var(--accent); }
+    .md-quote { border-left: 3px solid var(--accent); background: rgba(125, 211, 252, 0.08); padding: 6px 12px; border-radius: 0 10px 10px 0; margin: 4px 0; color: var(--text-muted); font-style: italic; }
+    .md-hr { border: none; border-top: 1px solid rgba(255, 255, 255, 0.18); margin: 8px 0; }
+    .md-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .md-inline-code { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.12); padding: 1px 6px; border-radius: 6px; font-family: "SF Mono", Menlo, monospace; font-size: 0.88em; color: #bae6fd; }
+    .code-wrap { margin: 8px 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(0, 0, 0, 0.42); }
+    .code-header { display: flex; justify-content: space-between; align-items: center; padding: 5px 12px; background: rgba(255, 255, 255, 0.06); border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 11px; color: var(--text-muted); font-family: "SF Mono", Menlo, monospace; }
+    .copy-code-btn { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: var(--text-primary); padding: 2px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+    .copy-code-btn:hover { background: rgba(125, 211, 252, 0.22); border-color: var(--accent); }
+    .code-wrap pre { padding: 10px 12px; overflow-x: auto; margin: 0; font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.45; }
+    .md-table-wrap { overflow-x: auto; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .md-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .md-table th, .md-table td { padding: 6px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); text-align: left; }
+    .md-table th { background: rgba(255, 255, 255, 0.08); font-weight: 600; color: var(--accent); }
+
+    details.think-dropdown { margin-bottom: 10px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--glass-border); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; }
+    details.think-dropdown summary { cursor: pointer; color: var(--accent); font-weight: 500; user-select: none; }
+    details.think-dropdown .think-content { margin-top: 8px; color: var(--text-muted); white-space: pre-wrap; font-family: "SF Mono", Menlo, monospace; font-size: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px; }
+    .tool-pill { display: inline-block; font-size: 11px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border); padding: 3px 8px; border-radius: 8px; margin: 0 6px 8px 0; color: var(--accent); font-family: "SF Mono", Menlo, monospace; }
+    .input-dock { padding: 14px 18px; border-top: 1px solid var(--glass-border); display: flex; gap: 10px; align-items: flex-end; }
+    textarea#promptInput {
+      flex: 1; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border); border-radius: 14px;
+      padding: 10px 14px; color: var(--text-primary); font-size: 14px; line-height: 1.45;
+      resize: none; height: 42px; max-height: 25vh; overflow-y: hidden; outline: none;
+      transition: height 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    textarea#promptInput:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.09); }
+    textarea#promptInput::placeholder { color: var(--text-muted); }
+    .file-entry { font-size: 12.5px; padding: 6px 8px 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); display: flex; justify-content: space-between; align-items: center; color: var(--text-primary); gap: 6px; }
+    .file-entry:hover { background: var(--glass-hover); }
+    .file-size { color: var(--text-muted); font-size: 11px; flex-shrink: 0; }
+    .file-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .delete-file-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; padding: 0; border-radius: 7px;
+      border: 1px solid rgba(253, 164, 175, 0.28); background: rgba(253, 164, 175, 0.08);
+      color: var(--danger); font-size: 17px; line-height: 1; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .delete-file-btn:hover { background: rgba(253, 164, 175, 0.22); border-color: var(--danger); transform: scale(1.06); }
+    .delete-file-btn:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+
+    .app-shell { display: grid; grid-template-columns: 1fr 270px; height: 100vh; gap: 12px; padding: 12px; background: transparent; }
+    .tree-node { display: flex; flex-direction: column; }
+    .entry-left { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .folder-toggle { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 6px; transition: background 0.15s ease; }
+    .folder-toggle:hover { background: rgba(125, 211, 252, 0.2); }
+    .tree-children { padding-left: 14px; margin-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.14); display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="glass-card">
+      <div class="top-bar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <select id="modelSelect" class="glass-select" title="Select Ollama Model"></select>
+          <span class="ctx-badge" id="tokenCounter">0 / 32,768 tokens</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="liveBtn" class="glass-btn" onclick="toggleLiveMode()">🎙️ Live Mode</button>
+          <button class="glass-btn" onclick="resetChat()" title="Clear all bubbles and reset context">🔄 Reset Chat</button>
+        </div>
+      </div>
+      <div class="messages-box" id="messagesBox"></div>
+      <div class="input-dock">
+        <input type="file" id="fileInput" style="display:none" onchange="uploadFile(event)" />
+        <button class="glass-btn" onclick="document.getElementById('fileInput').click()">📎 File</button>
+        <textarea id="promptInput" rows="1" placeholder="Message agent (sandboxed to workspace root)..." onkeydown="handleKey(event)"></textarea>
+        <button class="glass-btn active" id="sendBtn" onclick="sendMessage()">Send</button>
+      </div>
+    </main>
+
+    <aside class="glass-card">
+      <div class="panel-header">
+        <span>/root Files</span>
+        <button class="glass-btn" onclick="refreshDirectoryTree()">↻</button>
+      </div>
+      <div class="scroll-area" id="fileList"></div>
+    </aside>
+  </div>
+  <script>
+    const API = window.location.origin;
+    let messages = [];
+    let pendingUploadHints = [];
+    let liveMode = false;
+    let recognition = null;
+    let isBusy = false;
+    const expandedFolders = new Set();
+
+    async function init() {
+      setupPromptBox();
+      await loadModels();
+      await loadState();
+      await refreshDirectoryTree();
+      setupSpeechRecognition();
+    }
+
+    async function loadModels() {
+      const sel = document.getElementById("modelSelect");
+      try {
+        const res = await fetch(`${API}/api/models`);
+        const data = await res.json();
+        sel.innerHTML = "";
+        (data.models || []).forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m; opt.textContent = m; sel.appendChild(opt);
+        });
+      } catch (_) { sel.innerHTML = `<option value="">Ollama Offline</option>`; }
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch(`${API}/api/state`);
+        if (!res.ok) return;
+        const data = await res.json();
+        messages = data.messages || [];
+        if (data.model) document.getElementById("modelSelect").value = data.model;
+        renderMessages();
+      } catch (_) {}
+    }
+
+    async function resetChat() {
+      stopSpeaking();
+      messages = [];
+      pendingUploadHints = [];
+      renderMessages();
+      await fetch(`${API}/api/reset`, { method: "POST" });
+    }
+
+    function updateTokenEstimate() {
+      const est = Math.round(JSON.stringify(messages).length / 4);
+      document.getElementById("tokenCounter").textContent = `${est.toLocaleString()} / 32,768 tokens`;
+    }
+
+    function copyCodeBlock(btn) {
+      const pre = btn.closest(".code-wrap").querySelector("pre");
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    }
+
+    function parseInlineMd(str) {
+      let s = str;
+      s = s.replace(/`([^`]+)`/g, '<code class="md-inline-code">$1</code>');
+      s = s.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+      s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/__(.+?)__/g, "<strong>$1</strong>");
+      s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+      s = s.replace(/(^|\W)_([^_\n]+)_(?=\W|$)/g, "$1<em>$2</em>");
+      s = s.replace(/~~(.+?)~~/g, "<del>$1</del>");
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="md-link">$1</a>');
+      return s;
+    }
+
+    function unwrapOuterMarkdownFence(text) {
+      const trimmed = String(text).trim();
+      const match = trimmed.match(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```$/i);
+      if (match) return match[1];
+      return text;
+    }
+
+    function formatMarkdown(text) {
+      if (!text) return "";
+      const unwrapped = unwrapOuterMarkdownFence(text);
+      const codeBlocks = [];
+
+      let raw = String(unwrapped).replace(/```([a-zA-Z0-9_-]*)\s*\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const langLabel = lang ? escapeHtml(lang) : "code";
+        const escapedCode = escapeHtml(code.replace(/\n$/, ""));
+        codeBlocks.push(
+          `<div class="code-wrap">` +
+            `<div class="code-header"><span>${langLabel}</span><button class="copy-code-btn" onclick="copyCodeBlock(this)">Copy</button></div>` +
+            `<pre><code>${escapedCode}</code></pre>` +
+          `</div>`
+        );
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      raw = escapeHtml(raw);
+
+      const lines = raw.split(/\r?\n/);
+      const out = [];
+      let inUl = false;
+      let inOl = false;
+      let inTable = false;
+      let tableRows = [];
+
+      function closeLists() {
+        if (inUl) { out.push("</ul>"); inUl = false; }
+        if (inOl) { out.push("</ol>"); inOl = false; }
+      }
+
+      function flushTable() {
+        if (!inTable || !tableRows.length) return;
+        let html = '<div class="md-table-wrap"><table class="md-table">';
+        tableRows.forEach((row, rIdx) => {
+          if (rIdx === 1 && /^[\s|:-]+$/.test(row.replace(/\|/g, ""))) return;
+          const cells = row.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+          const tag = rIdx === 0 ? "th" : "td";
+          html += "<tr>" + cells.map(c => `<${tag}>${parseInlineMd(c)}</${tag}>`).join("") + "</tr>";
+        });
+        html += "</table></div>";
+        out.push(html);
+        inTable = false;
+        tableRows = [];
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
+          closeLists();
+          flushTable();
+          out.push(trimmed);
+          continue;
+        }
+
+        if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.length > 2) {
+          closeLists();
+          inTable = true;
+          tableRows.push(trimmed);
+          continue;
+        } else if (inTable) {
+          flushTable();
+        }
+
+        if (/^([-*_]){3,}$/.test(trimmed)) {
+          closeLists();
+          out.push('<hr class="md-hr">');
+          continue;
+        }
+
+        const hMatch = trimmed.match(/^(#{1,6})\s+(.*)$/);
+        if (hMatch) {
+          closeLists();
+          const lvl = hMatch[1].length;
+          out.push(`<h${lvl} class="md-h${lvl}">${parseInlineMd(hMatch[2])}</h${lvl}>`);
+          continue;
+        }
+
+        if (trimmed.startsWith("&gt;")) {
+          closeLists();
+          const quoteText = trimmed.replace(/^&gt;\s?/, "");
+          out.push(`<blockquote class="md-quote">${parseInlineMd(quoteText)}</blockquote>`);
+          continue;
+        }
+
+        const ulMatch = line.match(/^\s*[-*+]\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { out.push("</ol>"); inOl = false; }
+          if (!inUl) { out.push('<ul class="md-ul">'); inUl = true; }
+          out.push(`<li>${parseInlineMd(ulMatch[1])}</li>`);
+          continue;
+        }
+
+        const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inUl) { out.push("</ul>"); inUl = false; }
+          if (!inOl) { out.push('<ol class="md-ol">'); inOl = true; }
+          out.push(`<li>${parseInlineMd(olMatch[1])}</li>`);
+          continue;
+        }
+
+        if (!trimmed) {
+          closeLists();
+          out.push('<div class="md-spacer"></div>');
+          continue;
+        }
+
+        closeLists();
+        out.push(`<p class="md-p">${parseInlineMd(line)}</p>`);
+      }
+
+      closeLists();
+      flushTable();
+
+      let finalHtml = out.join("");
+      codeBlocks.forEach((block, idx) => {
+        finalHtml = finalHtml.replace(`@@CODEBLOCK_${idx}@@`, block);
+      });
+      return finalHtml;
+    }
+
+
+    function autoResizePrompt(expandOnEmpty = false) {
+      const el = document.getElementById("promptInput");
+      if (!el) return;
+      const maxH = Math.floor(window.innerHeight * 0.25);
+      el.style.height = "auto";
+      const minFocusH = expandOnEmpty ? Math.min(96, maxH) : 42;
+      const nextH = Math.min(Math.max(el.scrollHeight, minFocusH), maxH);
+      el.style.height = nextH + "px";
+      el.style.overflowY = el.scrollHeight > maxH ? "auto" : "hidden";
+    }
+
+    function resetPromptHeight() {
+      const el = document.getElementById("promptInput");
+      if (!el) return;
+      el.style.height = "42px";
+      el.style.overflowY = "hidden";
+    }
+
+    function setupPromptBox() {
+      const el = document.getElementById("promptInput");
+      if (!el) return;
+      el.addEventListener("focus", () => autoResizePrompt(true));
+      el.addEventListener("click", () => autoResizePrompt(true));
+      el.addEventListener("input", () => autoResizePrompt(true));
+      el.addEventListener("blur", () => {
+        if (!el.value.trim()) resetPromptHeight();
+      });
+      window.addEventListener("resize", () => {
+        if (document.activeElement === el || el.value.trim()) {
+          autoResizePrompt(document.activeElement === el);
+        }
+      });
+    }
+
+    function renderMessages() {
+      const box = document.getElementById("messagesBox");
+      box.innerHTML = "";
+      messages.forEach(m => {
+        if (m.hidden) return;
+        if (m.role === "system-hint") {
+          const pill = document.createElement("div");
+          pill.className = "msg system-hint";
+          pill.textContent = m.content;
+          box.appendChild(pill);
+          return;
+        }
+        if (m.role !== "user" && m.role !== "assistant") return;
+        const div = document.createElement("div");
+        div.className = `msg ${m.role}`;
+        let html = "";
+        if (m.thinking) {
+          html += `<details class="think-dropdown"><summary>💭 Thought Process</summary><div class="think-content">${escapeHtml(m.thinking)}</div></details>`;
+        }
+        if (m.tool_calls && m.tool_calls.length) {
+          html += `<div>` + m.tool_calls.map(t => `<span class="tool-pill">⚙ ${escapeHtml(t.name)}</span>`).join("") + `</div>`;
+        }
+        html += `<div class="md-body">${formatMarkdown(m.content || "")}</div>`;
+        div.innerHTML = html;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+      updateTokenEstimate();
+    }
+
+    async function sendMessage(overrideText = null) {
+      if (isBusy) return;
+      stopSpeaking();
+      const input = document.getElementById("promptInput");
+      const text = (overrideText !== null ? overrideText : input.value).trim();
+      const model = document.getElementById("modelSelect").value;
+      if (!text || !model) return;
+      if (overrideText === null) {
+        input.value = "";
+        resetPromptHeight();
+      }
+
+      let outgoingPrompt = text;
+      if (pendingUploadHints.length > 0) {
+        const hintBlock = pendingUploadHints
+          .map(h => `Uploaded file: "${h.name}" (${h.size}) in the workspace root. Use read_file or list_dir to inspect it when relevant.`)
+          .join("\n");
+        // Keep upload details as ordinary text at the END of the user's query.
+        outgoingPrompt = `${text}\n\n${hintBlock}`;
+        pendingUploadHints = [];
+      }
+
+      // Send one normal user message; no separate apiContent/custom JSON field.
+      messages.push({ role: "user", content: outgoingPrompt });
+      renderMessages();
+
+      isBusy = true;
+      const sendBtn = document.getElementById("sendBtn");
+      sendBtn.textContent = "⏳";
+      const apiHistory = messages
+        .filter(m => m.role === "user" || m.role === "assistant")
+        .map(m => ({ role: m.role, content: m.content }));
+
+      try {
+        const res = await fetch(`${API}/api/chat`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model, messages: apiHistory })
+        });
+        const data = await res.json();
+        messages.push({ role: "assistant", content: data.content || data.error || "(No response)", thinking: data.thinking || "", tool_calls: data.tool_calls || [] });
+        renderMessages();
+        await refreshDirectoryTree();
+        if (liveMode && data.content) speakResponse(data.content);
+      } catch (e) {
+        messages.push({ role: "assistant", content: `Connection error: ${e.message}` });
+        renderMessages();
+      } finally {
+        isBusy = false;
+        sendBtn.textContent = "Send";
+      }
+    }
+
+    let isSpeaking = false;
+
+    function setupSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.lang = "en-US";
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[event.results.length - 1][0].transcript.trim();
+        if (transcript && liveMode && !isBusy && !isSpeaking) {
+          sendMessage(transcript);
+        }
+      };
+
+      recognition.onend = () => {
+        if (liveMode && !isSpeaking) {
+          try { recognition.start(); } catch (_) {}
+        }
+      };
+    }
+
+    function toggleLiveMode() {
+      liveMode = !liveMode;
+      const btn = document.getElementById("liveBtn");
+      btn.classList.toggle("live-active", liveMode);
+      btn.textContent = liveMode ? "🎙️ Live: ON" : "🎙️ Live Mode";
+
+      // Unlock Gecko/Firefox speechSynthesis inside the direct click gesture
+      if (liveMode && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const unlock = new SpeechSynthesisUtterance("");
+        unlock.volume = 0;
+        window.speechSynthesis.speak(unlock);
+      } else if (!liveMode) {
+        stopSpeaking();
+      }
+
+      if (recognition) {
+        if (liveMode) {
+          try { recognition.start(); } catch (_) {}
+        } else {
+          try { recognition.stop(); } catch (_) {}
+        }
+      } else if (liveMode) {
+        alert("Browser SpeechRecognition (STT) is unavailable in this browser, though browser TTS voice replies are active.");
+      }
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+    }
+
+    function speakResponse(text) {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeaking();
+
+      const cleanText = text
+        .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+        .replace(/[`*#_~>\[\]()]/g, "")
+        .replace(/https?:\/\/\S+/g, "link")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!cleanText) return;
+
+      const chunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+      isSpeaking = true;
+
+      if (recognition) {
+        try { recognition.stop(); } catch (_) {}
+      }
+
+      setTimeout(() => {
+        if (!liveMode) {
+          isSpeaking = false;
+          return;
+        }
+        window.speechSynthesis.resume();
+
+        chunks.forEach((chunk, idx) => {
+          const utterance = new SpeechSynthesisUtterance(chunk.trim());
+          utterance.rate = 1.03;
+          utterance.pitch = 1.0;
+
+          if (idx === chunks.length - 1) {
+            utterance.onend = () => {
+              isSpeaking = false;
+              if (liveMode && recognition) {
+                setTimeout(() => { try { recognition.start(); } catch (_) {} }, 250);
+              }
+            };
+            utterance.onerror = () => {
+              isSpeaking = false;
+              if (liveMode && recognition) {
+                setTimeout(() => { try { recognition.start(); } catch (_) {} }, 250);
+              }
+            };
+          }
+
+          window.speechSynthesis.speak(utterance);
+        });
+      }, 250);
+    }
+
+    async function uploadFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`${API}/api/upload`, { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      const savedName = data.name || file.name;
+      const sizeStr = `${(file.size / 1024).toFixed(1)} KB`;
+      event.target.value = "";
+      await refreshDirectoryTree();
+
+      pendingUploadHints.push({ name: savedName, size: sizeStr });
+      messages.push({ role: "system-hint", content: `📎 Uploaded "${savedName}" (${sizeStr}) — AI will be notified on your next message` });
+      renderMessages();
+    }
+
+    async function fetchDirectory(relPath = "") {
+      const url = relPath ? `${API}/api/directory?path=${encodeURIComponent(relPath)}` : `${API}/api/directory`;
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.entries || [];
+    }
+
+    async function renderDirectoryLevel(container, relPath = "") {
+      const entries = await fetchDirectory(relPath);
+      container.innerHTML = "";
+      if (!entries.length) {
+        const empty = document.createElement("div");
+        empty.className = "file-size";
+        empty.style.padding = "4px 8px";
+        empty.textContent = "(empty)";
+        container.appendChild(empty);
+        return;
+      }
+      for (const item of entries) {
+        const node = document.createElement("div");
+        node.className = "tree-node";
+        const row = document.createElement("div");
+        row.className = "file-entry";
+        if (item.type === "dir") {
+          const isOpen = expandedFolders.has(item.path);
+          const left = document.createElement("div");
+          left.className = "entry-left";
+          const toggleBtn = document.createElement("span");
+          toggleBtn.className = "folder-toggle";
+          toggleBtn.title = "Click folder icon to expand/collapse";
+          toggleBtn.textContent = isOpen ? "📂" : "📁";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = item.name;
+          nameSpan.style.overflow = "hidden";
+          nameSpan.style.textOverflow = "ellipsis";
+          left.appendChild(toggleBtn);
+          left.appendChild(nameSpan);
+
+          const actions = document.createElement("div");
+          actions.className = "file-actions";
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "delete-file-btn";
+          deleteBtn.textContent = "×";
+          deleteBtn.title = `Delete folder ${item.name} and everything inside it (hold Shift to skip confirmation)`;
+          deleteBtn.setAttribute("aria-label", `Delete folder ${item.name}`);
+          deleteBtn.addEventListener("click", (event) => deleteWorkspaceItem(item.path, item.name, "folder", event));
+          actions.appendChild(deleteBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          node.appendChild(row);
+
+          const childrenBox = document.createElement("div");
+          childrenBox.className = "tree-children";
+          childrenBox.style.display = isOpen ? "flex" : "none";
+          node.appendChild(childrenBox);
+
+          toggleBtn.onclick = async (e) => {
+            e.stopPropagation();
+            if (expandedFolders.has(item.path)) {
+              expandedFolders.delete(item.path);
+              toggleBtn.textContent = "📁";
+              childrenBox.style.display = "none";
+            } else {
+              expandedFolders.add(item.path);
+              toggleBtn.textContent = "📂";
+              childrenBox.style.display = "flex";
+              await renderDirectoryLevel(childrenBox, item.path);
+            }
+          };
+          if (isOpen) await renderDirectoryLevel(childrenBox, item.path);
+        } else {
+          const left = document.createElement("div");
+          left.className = "entry-left";
+          const fileIcon = document.createElement("span");
+          fileIcon.textContent = "📄";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = item.name;
+          nameSpan.style.overflow = "hidden";
+          nameSpan.style.textOverflow = "ellipsis";
+          left.appendChild(fileIcon);
+          left.appendChild(nameSpan);
+
+          const actions = document.createElement("div");
+          actions.className = "file-actions";
+          const size = document.createElement("span");
+          size.className = "file-size";
+          size.textContent = `${(item.size / 1024).toFixed(1)} KB`;
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "delete-file-btn";
+          deleteBtn.textContent = "×";
+          deleteBtn.title = `Delete ${item.name} (hold Shift to skip confirmation)`;
+          deleteBtn.setAttribute("aria-label", `Delete ${item.name}`);
+          deleteBtn.addEventListener("click", (event) => deleteWorkspaceItem(item.path, item.name, "file", event));
+
+          actions.appendChild(size);
+          actions.appendChild(deleteBtn);
+          row.appendChild(left);
+          row.appendChild(actions);
+          node.appendChild(row);
+        }
+        container.appendChild(node);
+      }
+    }
+
+    async function deleteWorkspaceItem(path, name, type, event) {
+      event.stopPropagation();
+      const isFolder = type === "folder";
+      const prompt = isFolder
+        ? `Delete folder "${name}" and ALL files and folders inside it? This cannot be undone.`
+        : `Delete file "${name}"? This cannot be undone.`;
+      if (!event.shiftKey && !window.confirm(prompt)) return;
+
+      try {
+        const res = await fetch(`${API}/api/delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Could not delete ${type}.`);
+
+        if (isFolder) {
+          // Forget expansion state for the deleted folder and its descendants.
+          for (const expandedPath of [...expandedFolders]) {
+            if (expandedPath === path || expandedPath.startsWith(`${path}/`)) {
+              expandedFolders.delete(expandedPath);
+            }
+          }
+        }
+        await refreshDirectoryTree();
+      } catch (error) {
+        window.alert(`Could not delete ${type} "${name}": ${error.message}`);
+      }
+    }
+
+    async function refreshDirectoryTree() {
+      const list = document.getElementById("fileList");
+      try { await renderDirectoryLevel(list, ""); } catch (_) {}
+    }
+
+    function handleKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+    function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    init();
+  </script>
+</body>
+</html>
