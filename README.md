@@ -35,11 +35,22 @@ Linux compat verified as I once too was a linux user until ~3 weeks ago when I g
 ### v5 — Docker Compose Unified Stack (`AI-Workspace-v5`)
 * **Fixes:** Replaced the standalone `Dockerfile` with `docker-compose.yml` using relative bind mounts (`./root` mounted to both `/app/root` and `/workspace`), eliminating mount drift between tools and running `server.py` automatically on `docker compose up -d`.
 * **Problems:**
-  * `web_search` only returned short SearXNG result snippets and URLs, leaving the AI unable to read full webpage contents (such as Wikipedia articles or documentation pages).
+  * The AI only had `web_search` (which returned short SearXNG snippets) and could not open or read the full text of webpages.
 
-### v6 — Full Webpage Reading (`AI-Workspace-v6` — Current)
-* **Fixes:** Added the `visit_url` tool to fetch webpages, strip scripts/styles/HTML markup, and extract up to 35,000 characters of clean readable text; updated the system prompt and `web_search` description so the model follows up search results with `visit_url` when full page content is needed.
+### v6 — Full Webpage Reading (`AI-Workspace-v6`)
+* **Fixes:** Added the `visit_url` tool to fetch URLs and strip HTML tags into clean readable text.
+* **Problems:**
+  * Repeatedly fetching the same URL hit external rate limits (e.g., `429 Too Many Requests` on Wikipedia due to generic browser User-Agent strings and uncached repeat requests).
+
+### v7 — Cached HTML, File Management & Descriptive User-Agent (`AI-Workspace-v7` — Current)
+* **Fixes:**
+  * Updated `visit_url` to save downloaded HTML files directly into `./root` (named `<slug>_<hash>.html`) and read from the local cached file on subsequent calls instead of re-requesting the site.
+  * Added a compliant descriptive `User-Agent` header (`AIWorkspaceBot/1.0`) so Wikipedia and similar sites allow full article downloads without `429` blocks.
+  * Added an **×** delete control beside files and folders in the sidebar, including items inside expanded subfolders.
+  * Normal clicking a delete control asks for confirmation; **Shift-clicking** deletes immediately without a confirmation prompt.
+  * Folder deletion is recursive, so it permanently removes the selected folder and everything inside it. The backend restricts deletion to paths inside the workspace.
+  * Changed upload notices to be appended as readable plain text to the end of the user's query, rather than being carried as a separate custom message field. The browser-to-server request itself still uses JSON for the Flask API.
 * **Remaining Caveats:**
+  * Deletion is permanent; there is no recycle bin or undo.
   * If upgrading from v1–v4, any leftover `ai-workspace-shell` container must be removed once (`docker rm -f ai-workspace-shell`) before running `docker compose up -d`.
-  * SearXNG must have `- json` enabled under `search.formats` in `settings.yml` so `web_search` does not receive a `403 Forbidden` response.
-  * Because `server.py` now runs inside the Linux container, the `/api/talk` endpoint (which invokes macOS `say`) requires `HOST_SSH` or a host-side bridge to play audio on macOS.
+  * Because `server.py` runs inside the Linux container, `/api/talk` (macOS `say`) requires `HOST_SSH` or a host-side bridge to play audio on macOS.
