@@ -1,5 +1,5 @@
 ## Configuring:
-jk it's all in server.py. Here is the default settings:
+jk it's all in server.py. Here is the default settings (inclusive):
 
 ## Version 2-4:
 WORKSPACE = Path(os.path.expanduser("~/AI_Workspace"))
@@ -16,7 +16,7 @@ PORT = 8001
 DOCKER_IMAGE = "ai-workspace-sandbox:latest"
 DOCKER_CONTAINER = "ai-workspace-shell"
 
-## Version 5-6:
+## Version 5 & 6:
 ROOT_DIR = WORKSPACE / "root"
 CHAT_FILE = WORKSPACE / ".active_chat.json"
 
