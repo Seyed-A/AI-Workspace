@@ -3,7 +3,6 @@ jk it's all in server.py. Here is the default settings (inclusive):
 
 ## Version 2-4:
 ```conf
-WORKSPACE = Path(os.path.expanduser("~/AI_Workspace"))
 ROOT_DIR = WORKSPACE / "root"
 DOCKER_DIR = WORKSPACE / ".docker"
 CHAT_FILE = WORKSPACE / ".active_chat.json"
