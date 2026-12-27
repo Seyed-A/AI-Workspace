@@ -17,7 +17,7 @@ from flask_cors import CORS
 WORKSPACE = Path(__file__).resolve().parent
 ROOT_DIR = WORKSPACE / "root"
 CHAT_FILE = WORKSPACE / ".active_chat.json"
-
+MAX_TOOL_LIMIT = 10
 WORKSPACE.mkdir(exist_ok=True)
 ROOT_DIR.mkdir(exist_ok=True)
 
@@ -361,7 +361,7 @@ def parse_thinking(raw_content: str, native_thinking: str = ""):
 def agent_loop(model: str, messages: list):
     tool_log = []
     collected_thinking = []
-    for i in range(10):
+    for i in range(MAX_TOOL_LIMIT):
         response = call_ollama(model, messages, tools=TOOLS)
         msg = response.get("message", {})
         thought_text, clean_content = parse_thinking(msg.get("content", ""), msg.get("thinking", ""))
