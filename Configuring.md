@@ -14,7 +14,6 @@ MAX_CONTEXT_TOKENS = 32768
 PORT = 8001
 
 DOCKER_IMAGE = "ai-workspace-sandbox:latest"
-
 DOCKER_CONTAINER = "ai-workspace-shell"
 
 ## Version 5 & 6:
