@@ -47,7 +47,7 @@ SEARX_URL = os.environ.get("SEARX_URL", "http://host.docker.internal:8080")
 TALK_CMD = os.environ.get("AI_TALK_CMD", "say")
 MAX_CONTEXT_TOKENS = 32768
 PORT = int(os.environ.get("PORT", 8001))
-```
+
 DOCKER_CONTAINER = os.environ.get("SANDBOX_CONTAINER", "ai-workspace-shell")
 IN_DOCKER = os.path.exists("/.dockerenv")
-``
+```
