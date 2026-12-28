@@ -1,4 +1,24 @@
-# AI Workspace — Version Changelog & Known Issues
+# AI Workspace — Install
+
+Run this command to install and start the latest version (Docker Compose required):
+
+```bash
+docker compose -f https://raw.githubusercontent.com/Seyed-A/AI-Workspace/main/AI-Workspace-v8/docker-compose.yml up -d
+```
+
+Open **http://localhost:8001** in your browser.
+
+To update later and pull the latest published image:
+
+```bash
+docker compose -f https://raw.githubusercontent.com/Seyed-A/AI-Workspace/main/AI-Workspace-v8/docker-compose.yml up -d --pull always
+```
+
+Your workspace files are stored in a persistent Docker volume and survive container recreation.
+
+---
+
+## Version Changelog & Known Issues
 
 A local AI agent loop powered by Ollama, SearXNG, and a Docker-sandboxed zsh environment with a transparent liquid glass web interface on port `8001`.
 Linux compat verified as I once too was a linux user until ~3 weeks ago when I got my mac. Windows may work but there is no verified compat. As of V7, they all work on windows.
