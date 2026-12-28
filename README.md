@@ -44,7 +44,7 @@ IF FIRST TIME DOWNLOADING; DOWNLOAD V7 OR NEWER AS REST HAVE MAJOR ISSUES OR INS
 * **Problems:**
   * Repeatedly fetching the same URL hit external rate limits (e.g., `429 Too Many Requests` on Wikipedia due to generic browser User-Agent strings and uncached repeat requests).
 
-### v7 — Cached HTML, File Management & Descriptive User-Agent (`AI-Workspace-v7` — Current)
+### v7 — Cached HTML, File Management & Descriptive User-Agent (`AI-Workspace-v7`)
 * **Fixes:**
   * Updated `visit_url` to save downloaded HTML files directly into `./root` (named `<slug>_<hash>.html`) and read from the local cached file on subsequent calls instead of re-requesting the site.
   * Added a compliant descriptive `User-Agent` header (`AIWorkspaceBot/1.0`) so Wikipedia and similar sites allow full article downloads without `429` blocks.
@@ -56,7 +56,11 @@ IF FIRST TIME DOWNLOADING; DOWNLOAD V7 OR NEWER AS REST HAVE MAJOR ISSUES OR INS
   * Added binary-file detection so non-text files are reported as binary rather than being dumped into the model context.
   * Limited ordinary text-file reads to 40,000 characters, with a truncation notice for larger files.
   * Added structured JSON error responses for chat failures, including Ollama timeouts, HTTP errors, connection errors, and unexpected backend exceptions. This prevents an HTML Flask error page from being mistaken for a JSON chat response and exposes a more useful error message in the UI.
-* **Remaining Caveats:**
+* **Problems:**
   * Deletion is permanent; there is no recycle bin or undo.
   * If upgrading from v1–v4, any leftover `ai-workspace-shell` container must be removed once (`docker rm -f ai-workspace-shell`) before running `docker compose up -d`.
-  * Because `server.py` runs inside the Linux container, `/api/talk` (macOS `say`) requires `HOST_SSH` or a host-side bridge to play audio on macOS.
+### v8 — Live text (`AI-Workspace-v8` — Current)
+* **Fixes:**
+  * Made the text show up live so you know what you are actually waiting for
+* **Remaining Caveats:**
+  * Thinking does not show up live as I do not know how to implement that.
