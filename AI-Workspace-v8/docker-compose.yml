@@ -1,0 +1,23 @@
+services:
+  ai-workspace:
+    image: python:3.11-alpine
+    container_name: ai-workspace-shell
+    working_dir: /app
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./server.py:/app/server.py
+      - ./index.html:/app/index.html
+      - ./root:/app/root
+      - ./root:/workspace
+    environment:
+      - PORT=8001
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - SEARX_URL=http://host.docker.internal:8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: >
+      sh -c "apk add --no-cache zsh bash curl git jq coreutils &&
+             pip install --no-cache-dir flask flask-cors &&
+             python3 /app/server.py"
+    restart: unless-stopped
