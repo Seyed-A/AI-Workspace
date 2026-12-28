@@ -1,30 +1,14 @@
 # AI Workspace — Install
 
-Docker Desktop (Windows/macOS) or Docker Engine + Compose (Linux) is required.
-
-**macOS / Linux** — download the Compose file, then start the app:
+Clone the repository and start the app with Docker Compose:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Seyed-A/AI-Workspace/main/AI-Workspace-v8/docker-compose.yml -o docker-compose.yml
-docker compose -f docker-compose.yml up -d
-```
-
-**Windows PowerShell**:
-
-```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Seyed-A/AI-Workspace/main/AI-Workspace-v8/docker-compose.yml" -OutFile "docker-compose.yml"
-docker compose -f docker-compose.yml up -d
+git clone https://github.com/Seyed-A/AI-Workspace.git
+cd AI-Workspace/AI-Workspace-v8
+docker compose up -d
 ```
 
 Open **http://localhost:8001** in your browser.
-
-To update later, run the same download command again, then:
-
-```bash
-docker compose -f docker-compose.yml up -d --pull always
-```
-
-Your workspace files are stored in a persistent Docker volume and survive container recreation.
 
 ---
 
